@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>shopsy - Your Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ===== PROGRESS BAR ===== -->
+    <div id="progressBar"></div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"><span id="toastMessage">Added!</span></div>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="logo">📦 shop<span>sy</span></div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search products..." onkeyup="filterProducts()">
+            <button onclick="filterProducts()">🔍</button>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle" onclick="toggleDarkMode()" id="themeToggle">🌙</button>
+            <div class="cart-icon" id="cartIcon" onclick="toggleCart()">
+                🛒 <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOP DEALS ===== -->
+    <div class="deals-section" id="dealsSection">
+        <h2>🔥 Top Deals</h2>
+        <div class="deals-scroll" id="dealsScroll"></div>
+    </div>
+
+    <!-- ===== SORT & CATEGORY ===== -->
+    <div style="max-width:1400px; margin:0 auto; padding:0 15px; width:100%;">
+        <div class="sort-bar">
+            <span class="product-count" id="productCount">📦 Products</span>
+            <select id="sortSelect" onchange="sortProducts()">
+                <option value="default">Sort by: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating">Top Rated</option>
+            </select>
+        </div>
+        <div class="category-bar" id="categoryBar">
+            <button class="active" data-cat="all">All</button>
+            <button data-cat="Electronics">📱 Electronics</button>
+            <button data-cat="Fashion">👔 Fashion</button>
+        </div>
+    </div>
+
+    <!-- ===== PRODUCTS ===== -->
+    <div class="container">
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- ===== PRODUCT DETAIL MODAL ===== -->
+    <div class="product-modal-overlay" id="productModal">
+        <div class="product-modal-box">
+            <button class="modal-close-btn" onclick="closeProductModal()">✕</button>
+            <div class="modal-body">
+                <div class="modal-carousel">
+                    <div class="carousel-main" id="modalCarouselMain">
+                        <img id="modalMainImage" src="" alt="Product">
+                        <button class="carousel-nav prev" onclick="changeModalSlide(-1)">‹</button>
+                        <button class="carousel-nav next" onclick="changeModalSlide(1)">›</button>
+                    </div>
+                    <div class="carousel-thumbs" id="modalThumbs"></div>
+                </div>
+                <div class="modal-info">
+                    <h2 id="modalProductName">Product</h2>
+                    <div class="price-big" id="modalProductPrice">₹0 <small>₹0</small></div>
+                    <div class="rating" id="modalProductRating">⭐ 0.0 (0 reviews)</div>
+                    <div><span class="stock-status" id="modalStockStatus">In Stock ✅</span></div>
+                    <div class="stock-bar"><div class="fill" id="modalStockBar" style="width:80%"></div></div>
+                    <div class="sku-text" id="modalSku">SKU-0000</div>
+                    <div class="desc-text" id="modalDesc">Premium quality product.</div>
+                    <div class="btn-group-modal">
+                        <button class="modal-btn-cart" id="modalAddToCartBtn" onclick="modalAddToCart()">🛒 Add to Cart</button>
+                        <button class="modal-btn-wa" onclick="modalWhatsAppOrder()">💬 Buy Now</button>
+                        <button class="modal-btn-share" onclick="shareProduct(currentModalProductId)">📤 Share</button>
+                    </div>
+                    <div class="similar-products" id="similarProducts">
+                        <h4>🔄 Customers also viewed</h4>
+                        <div class="similar-scroll" id="similarScroll"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SHARE MODAL ===== -->
+    <div class="share-modal-overlay" id="shareModal" onclick="if(event.target===this) closeShareModal()">
+        <div class="share-modal-box">
+            <span class="share-close" onclick="closeShareModal()">×</span>
+            <h3>📤 Share Product</h3>
+            <p id="shareProductName" style="font-weight:bold; margin-bottom:5px;">Product</p>
+            <div class="share-link-row">
+                <input type="text" id="shareLinkInput" readonly>
+                <button class="copy-share-btn" onclick="copyShareLink()">📋 Copy</button>
+            </div>
+            <div class="share-social-icons">
+                <button class="share-icon-wa" onclick="shareOnWhatsApp()">💬 WhatsApp</button>
+                <button class="share-icon-fb" onclick="shareOnFacebook()">📘 Facebook</button>
+                <button class="share-icon-tw" onclick="shareOnTwitter()">🐦 Twitter</button>
+                <button class="share-icon-em" onclick="shareOnEmail()">✉️ Email</button>
+            </div>
+            <button class="share-close-btn" onclick="closeShareModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- ===== CHECKOUT MODAL ===== -->
+    <div class="checkout-modal-overlay" id="checkoutModal">
+        <div class="checkout-modal-box">
+            <span class="checkout-close" onclick="closeCheckout()">×</span>
+            <h2>📦 Confirm Order</h2>
+            <div class="order-summary" id="checkoutSummary">
+                <p><strong>Product:</strong> <span id="checkoutProductName">-</span></p>
+                <p><strong>Qty:</strong> <span id="checkoutQty">1</span></p>
+                <p><strong>Total:</strong> <span id="checkoutTotal">₹0</span></p>
+            </div>
+            <input type="text" id="cName" placeholder="Full Name">
+            <input type="tel" id="cPhone" placeholder="Phone Number">
+            <textarea id="cAddress" rows="2" placeholder="Address"></textarea>
+            <input type="text" id="cCity" placeholder="District / City">
+            <input type="text" id="cZip" placeholder="Postal Code">
+            <div class="location-row">
+                <input type="text" id="cLocation" placeholder="📍 Get Location" readonly>
+                <button class="loc-btn" onclick="getLocation()">📍 Get</button>
+            </div>
+            <div class="distance-box" id="distanceBox">
+                📏 Distance: <strong id="distValue">--</strong> km<br>
+                🚚 Est. Delivery: <span class="est-delivery" id="deliveryDays">2-3 days</span>
+            </div>
+            <button class="checkout-confirm-btn" onclick="placeOrder()">✅ Confirm Order</button>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="store-footer">
+        <div class="footer-content">
+            <div class="col">
+                <h3>📦 Store Info</h3>
+                <p>🏪 <strong>shopsy</strong></p>
+                <p>📍 basudeb pur, howrah, 711307</p>
+                <p>📞 <a href="tel:+919804076996" style="color:#fbbf24;">+91 98040 76996</a></p>
+                <p><a href="https://wa.me/919804076996?text=Hi%20I%20want%20to%20order" target="_blank" class="whatsapp-btn">💬 WhatsApp</a>
+                <button class="copy-btn" onclick="copyNumber()">📋 Copy</button></p>
+            </div>
+            <div class="col">
+                <h3>🕒 Hours</h3>
+                <p>Mon-Sat: 10AM - 10PM</p>
+                <p>Sun: Closed (Online 24/7)</p>
+            </div>
+            <div class="col">
+                <h3>🔒 Trust</h3>
+                <p>✅ Secure Payments</p>
+                <p>✅ 24/7 Support</p>
+                <p>✅ Fast Delivery</p>
+            </div>
+        </div>
+        <div class="footer-bottom">© 2026 shopsy | Your Store</div>
+    </footer>
+
+    <!-- ===== FLOATING WHATSAPP ===== -->
+    <a href="https://wa.me/919804076996?text=Hi%20I%20want%20to%20order" target="_blank" class="floating-wa" title="Chat on WhatsApp">💬</a>
+
+    <!-- ===== SALES POPUP ===== -->
+    <div class="sales-popup" id="salesPopup" style="display:none;">
+        <p>🔥 <strong id="popupName">Someone</strong> from <strong id="popupPlace">Mumbai</strong> bought <strong id="popupProduct">Product</strong> 2 min ago!</p>
+    </div>
+
+    <!-- ===== FLOATING CART ===== -->
+    <div class="floating-cart" id="floatingCart">
+        <span>🛒 <span id="floatCount">0</span> items</span>
+        <span>|</span>
+        <span id="floatTotal">₹0</span>
+        <button onclick="toggleCart()" style="background:var(--gold); border:none; padding:4px 14px; border-radius:30px; cursor:pointer; font-weight:bold;">View</button>
+    </div>
+
+    <!-- ===== CART SIDEBAR ===== -->
+    <div class="backdrop" id="backdrop" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <h2>🛒 Your Cart <span class="close-cart" onclick="toggleCart()">✕</span></h2>
+        <div id="cartItems"></div>
+        <div class="cart-total"><span>Total:</span> <span id="cartTotalPrice">₹0</span></div>
+        <button class="checkout-btn" onclick="openCheckoutFromCart()">Proceed to Checkout</button>
+    </div>
+
+    <!-- ===== BACK TO TOP ===== -->
+    <button class="back-to-top" id="backToTopBtn" onclick="scrollToTop()">⬆</button>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script src="products.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
